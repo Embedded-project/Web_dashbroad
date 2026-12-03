@@ -8,6 +8,9 @@ section { background: #19263a; border-radius: 18px; padding: 22px; margin: 18px 
 .center { text-align: center; }
 .hint { font-size: .83rem; color: #9bb0cc; }
 
+/* Obstacle banner (must stay above .ok and .bad so they can recolor it) */
+.obstacle { margin: 18px 0; padding: 14px; text-align: center; font-weight: bold; background: #293447; border-radius: 13px; }
+
 /* Status badges */
 .tags { display: flex; gap: 9px; flex-wrap: wrap; margin: 14px 0 22px; }
 .tag { padding: 8px 12px; background: #293447; border-radius: 20px; }

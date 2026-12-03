@@ -31,13 +31,22 @@ function updateStatus() {
 
 // ---------- Telemetry ----------
 function showTelemetry(message) {
+  showObstacle(message.obstacle);
   for (const [key, digits] of Object.entries(METRICS)) {
     const value = message[key];
     $(key).textContent = Number.isFinite(value) ? value.toFixed(digits) : '--';
   }
 }
 
+// true = something detected, false = clear, anything else = no data
+function showObstacle(value) {
+  const known = typeof value === 'boolean';
+  $('obstacle').textContent = 'Obstacle: ' + (known ? (value ? 'DETECTED' : 'CLEAR') : '--');
+  $('obstacle').className = 'obstacle' + (known ? (value ? ' bad' : ' ok') : '');
+}
+
 function clearReadings() {
+  showObstacle();
   for (const key of Object.keys(METRICS)) $(key).textContent = '--';
   $('robotDirection').textContent = '--';
 }
