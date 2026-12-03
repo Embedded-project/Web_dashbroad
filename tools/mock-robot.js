@@ -32,12 +32,21 @@ client.on('message', (_topic, data) => {
 // Toggle the fake obstacle every 5 seconds
 setInterval(() => { obstacle = !obstacle; }, 5000);
 
+// Random value in [-limit, limit], used for fake MPU6050 readings
+const wobble = limit => (Math.random() * 2 - 1) * limit;
+let distance = 0;
+
 // Publish telemetry once per second, like the ESP8266 does
 setInterval(() => {
   if (!client.connected) return;
+  if (direction !== 'S') distance += 10;
   client.publish(`@msg/${ns}/telemetry`, JSON.stringify({
     type: 'telemetry',
     obstacle,
+    distance,
+    angle_x: wobble(5),
+    angle_y: wobble(5),
+    angle_z: wobble(180),
     stm32Online: true,
     direction,
     rssi: -55 - Math.floor(Math.random() * 10),
