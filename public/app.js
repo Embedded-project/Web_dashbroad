@@ -25,6 +25,7 @@ function updateStatus() {
   setBadge('webStatus', authenticated, 'Gateway connected', 'Gateway offline');
   setBadge('netpieStatus', broker, 'NETPIE connected', 'NETPIE offline');
   setBadge('robotStatus', robot, 'Robot online', 'Robot offline');
+  $('loginPanel').hidden = authenticated;
   const enabled = canDrive();
   document.querySelectorAll('.arrow').forEach(button => { button.disabled = !enabled; });
 }

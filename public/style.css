@@ -46,3 +46,18 @@ button:disabled { background: #43506a; cursor: not-allowed; }
   .dpad { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px); }
   section { padding: 16px; }
 }
+
+/* Phones: tighten spacing so the whole direction pad fits on the first screen.
+   Keep this block at the end of the file so it overrides the rules above. */
+@media (max-width: 600px) {
+  body { padding: 10px; }
+  h1 { margin: 0; font-size: 1.2rem; }
+  h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .sub { display: none; }
+  .tags { gap: 6px; margin: 8px 0; }
+  .tag { padding: 5px 9px; font-size: .75rem; }
+  section { margin: 8px 0; padding: 12px; }
+  .obstacle { margin: 8px 0; padding: 9px; }
+  .dpad { margin: 8px 0; }
+  .center { margin: 6px 0; }
+}
