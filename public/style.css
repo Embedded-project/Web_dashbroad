@@ -1,0 +1,63 @@
+* { box-sizing: border-box; }
+body { margin: 0; padding: 20px; background: #0b1220; color: #edf2ff; font: 16px system-ui, Arial, sans-serif; }
+main { max-width: 850px; margin: auto; }
+h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+h2 { margin-top: 0; }
+section { background: #19263a; border-radius: 18px; padding: 22px; margin: 18px 0; }
+.sub { color: #9bb0cc; }
+.center { text-align: center; }
+.hint { font-size: .83rem; color: #9bb0cc; }
+
+/* Obstacle banner (must stay above .ok and .bad so they can recolor it) */
+.obstacle { margin: 18px 0; padding: 14px; text-align: center; font-weight: bold; background: #293447; border-radius: 13px; }
+
+/* Status badges */
+.tags { display: flex; gap: 9px; flex-wrap: wrap; margin: 14px 0 22px; }
+.tag { padding: 8px 12px; background: #293447; border-radius: 20px; }
+.ok { background: #185838; }
+.bad { background: #703030; }
+
+/* Login form and buttons */
+.login { display: flex; gap: 10px; flex-wrap: wrap; }
+input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; color: white; background: #0f1929; border: 1px solid #6e7d99; border-radius: 10px; }
+button { cursor: pointer; border: 0; border-radius: 16px; color: white; background: #2563eb; touch-action: none; user-select: none; -webkit-user-select: none; }
+button:focus-visible { outline: 3px solid #fef08a; outline-offset: 3px; }
+button:disabled { background: #43506a; cursor: not-allowed; }
+.login button { padding: 10px 24px; }
+
+/* Direction pad */
+.dpad { display: grid; grid-template-columns: repeat(3, minmax(0, 83px)); grid-template-rows: repeat(3, 83px); gap: 10px; justify-content: center; margin: 24px 0; }
+.arrow { font-size: 32px; font-weight: bold; }
+.arrow.active { background: #16a34a; }
+.stop { grid-area: 2 / 2; background: #d13434; font-size: 15px; }
+.forward { grid-area: 1 / 2; }
+.left { grid-area: 2 / 1; }
+.right { grid-area: 2 / 3; }
+.backward { grid-area: 3 / 2; }
+
+/* Telemetry cards */
+.readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.metric { min-width: 0; padding: 15px; background: #2b3a52; border-radius: 13px; }
+.label { font-size: .88rem; color: #b4c5e1; }
+.value { margin-top: 8px; font-size: 1.6rem; font-weight: bold; overflow-wrap: anywhere; }
+.unit { font-size: .78rem; color: #9bb0cc; }
+
+@media (max-width: 350px) {
+  .dpad { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px); }
+  section { padding: 16px; }
+}
+
+/* Phones: tighten spacing so the whole direction pad fits on the first screen.
+   Keep this block at the end of the file so it overrides the rules above. */
+@media (max-width: 600px) {
+  body { padding: 10px; }
+  h1 { margin: 0; font-size: 1.2rem; }
+  h2 { margin: 0 0 8px; font-size: 1.05rem; }
+  .sub { display: none; }
+  .tags { gap: 6px; margin: 8px 0; }
+  .tag { padding: 5px 9px; font-size: .75rem; }
+  section { margin: 8px 0; padding: 12px; }
+  .obstacle { margin: 8px 0; padding: 9px; }
+  .dpad { margin: 8px 0; }
+  .center { margin: 6px 0; }
+}
