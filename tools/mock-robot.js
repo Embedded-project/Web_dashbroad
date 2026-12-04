@@ -23,6 +23,11 @@ client.on('error', err => console.error('MQTT:', err.message));
 // Echo movement commands back as the robot state
 client.on('message', (_topic, data) => {
   const next = data.toString();
+  const sound = /^P(\d{1,4})$/.exec(next);
+  if (sound) {
+    console.log('Play track:', Number(sound[1]));
+    return;
+  }
   if (!/^[FBLRS]$/.test(next)) return;
   if (next !== direction) console.log('Command:', next);
   direction = next;

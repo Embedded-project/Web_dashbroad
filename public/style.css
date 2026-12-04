@@ -35,6 +35,11 @@ button:disabled { background: #43506a; cursor: not-allowed; }
 .right { grid-area: 2 / 3; }
 .backward { grid-area: 3 / 2; }
 
+/* Sound buttons */
+.sounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.sound { padding: 14px 4px; font-size: 1rem; }
+.sound:active:enabled { background: #16a34a; }
+
 /* Telemetry cards */
 .readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .metric { min-width: 0; padding: 15px; background: #2b3a52; border-radius: 13px; }

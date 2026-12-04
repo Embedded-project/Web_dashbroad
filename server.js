@@ -96,6 +96,12 @@ wss.on('connection', ws => {
       if (owner === ws) stop();
       return;
     }
+    if (msg.type === 'sound') {
+      if (!brokerOnline || !Number.isInteger(msg.track) || msg.track < 1 || msg.track > 3000) return;
+      broker.publish(topics.cmd, `P${msg.track}`, { qos: 0, retain: false });
+      ws.send(JSON.stringify({ type: 'sound', track: msg.track }));
+      return;
+    }
     if (msg.type !== 'move' || typeof msg.direction !== 'string' || !/^[FBLR]$/.test(msg.direction)) return;
     if (!brokerOnline) return;
     if (owner && owner !== ws) return;
