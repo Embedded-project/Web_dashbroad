@@ -10,6 +10,13 @@ let robot = false;
 let holding = null;     // arrow button currently held down
 let pointer = null;     // pointer id that is holding it
 let holdTimer = null;   // repeats the move command while held
+let holdKey = null;     // keyboard key that is holding it
+
+// Keyboard code -> direction
+const KEYS = {
+  ArrowUp: 'F', KeyW: 'F', ArrowDown: 'B', KeyS: 'B',
+  ArrowLeft: 'L', KeyA: 'L', ArrowRight: 'R', KeyD: 'R'
+};
 
 // ---------- Status ----------
 function canDrive() {
@@ -22,10 +29,11 @@ function setBadge(id, ok, okText, badText) {
 }
 
 function updateStatus() {
-  setBadge('webStatus', authenticated, 'Gateway connected', 'Gateway offline');
-  setBadge('netpieStatus', broker, 'NETPIE connected', 'NETPIE offline');
-  setBadge('robotStatus', robot, 'Robot online', 'Robot offline');
+  setBadge('webStatus', authenticated, 'Gateway', 'Gateway offline');
+  setBadge('netpieStatus', broker, 'NETPIE', 'NETPIE offline');
+  setBadge('robotStatus', robot, 'Robot', 'Robot offline');
   $('loginPanel').hidden = authenticated;
+  $('controlView').hidden = !authenticated;
   const enabled = canDrive();
   document.querySelectorAll('.arrow, .sound').forEach(button => { button.disabled = !enabled; });
 }
@@ -42,7 +50,7 @@ function showTelemetry(message) {
 // true = something detected, false = clear, anything else = no data
 function showObstacle(value) {
   const known = typeof value === 'boolean';
-  $('obstacle').textContent = 'Obstacle: ' + (known ? (value ? 'DETECTED' : 'CLEAR') : '--');
+  $('obstacle').textContent = known ? (value ? 'OBSTACLE DETECTED' : 'NO OBSTACLE') : 'OBSTACLE --';
   $('obstacle').className = 'obstacle' + (known ? (value ? ' bad' : ' ok') : '');
 }
 
@@ -51,6 +59,14 @@ function clearReadings() {
   for (const key of Object.keys(METRICS)) $(key).textContent = '--';
   $('robotDirection').textContent = '--';
   $('soundSent').textContent = '--';
+}
+
+// Briefly lights a sound button once the gateway confirms the command
+function flash(button) {
+  if (!button) return;
+  clearTimeout(button.flashTimer);
+  button.classList.add('flash');
+  button.flashTimer = setTimeout(() => button.classList.remove('flash'), 200);
 }
 
 // ---------- Movement ----------
@@ -64,18 +80,14 @@ function stop() {
   if (holding) holding.classList.remove('active');
   holding = null;
   pointer = null;
+  holdKey = null;
   send({ type: 'stop' });
   $('direction').textContent = 'STOP';
 }
 
-function startMove(button, event) {
-  if (!canDrive() || holding) return;
-  if (event.pointerType === 'mouse' && event.button !== 0) return;
-  event.preventDefault();
-
+// Keeps sending the move command until stop() is called
+function beginHold(button) {
   holding = button;
-  pointer = event.pointerId;
-  button.setPointerCapture(event.pointerId);
   button.classList.add('active');
 
   const direction = button.dataset.dir;
@@ -87,6 +99,43 @@ function startMove(button, event) {
     if (canDrive() && holding === button) send({ type: 'move', direction });
     else stop();
   }, 120);
+}
+
+function startMove(button, event) {
+  if (!canDrive() || holding) return;
+  if (event.pointerType === 'mouse' && event.button !== 0) return;
+  event.preventDefault();
+
+  pointer = event.pointerId;
+  button.setPointerCapture(event.pointerId);
+  beginHold(button);
+}
+
+// ---------- Keyboard ----------
+function keyDown(event) {
+  if (!authenticated) return;
+  // macOS may swallow keyup while Command is held, so stop right away
+  if (event.metaKey || event.ctrlKey || event.altKey) {
+    if (holdKey) stop();
+    return;
+  }
+  if (event.code === 'Space') {
+    event.preventDefault();
+    stop();
+    return;
+  }
+  const direction = KEYS[event.code];
+  if (!direction) return;
+  event.preventDefault();
+  // Ignore auto-repeat so a held key cannot restart after STOP
+  if (event.repeat || !canDrive() || holding) return;
+  beginHold(document.querySelector(`[data-dir="${direction}"]`));
+  holdKey = event.code;
+}
+
+function keyUp(event) {
+  if (authenticated && event.code === 'Space') event.preventDefault();
+  if (event.code === holdKey) stop();
 }
 
 // ---------- Connection ----------
@@ -113,6 +162,7 @@ function handleMessage(message) {
     case 'sound':
       // The gateway only confirms publishing; the robot does not report playback
       $('soundSent').textContent = 'Sound ' + message.track;
+      flash(document.querySelector(`[data-track="${message.track}"]`));
       break;
     case 'robot-state':
       $('robotDirection').textContent = NAMES[message.direction] || '--';
@@ -129,6 +179,7 @@ function connect() {
 
   const password = $('password').value;
   if (!password) return;
+  $('loginError').textContent = '';
 
   const protocol = location.protocol === 'https:' ? 'wss://' : 'ws://';
   const ws = new WebSocket(protocol + location.host + '/control');
@@ -147,8 +198,10 @@ function connect() {
       console.warn('Bad message from gateway', error);
     }
   });
-  ws.addEventListener('close', () => {
+  ws.addEventListener('close', event => {
     if (socket !== ws) return;
+    // 1008 is what the gateway sends for a wrong password
+    $('loginError').textContent = event.code === 1008 ? 'Wrong password' : 'Disconnected from gateway';
     stop();
     authenticated = broker = robot = false;
     updateStatus();
@@ -170,6 +223,9 @@ for (const button of document.querySelectorAll('[data-dir]')) {
   }
   button.addEventListener('contextmenu', event => event.preventDefault());
 }
+
+window.addEventListener('keydown', keyDown);
+window.addEventListener('keyup', keyUp);
 
 $('stop').addEventListener('pointerdown', event => { event.preventDefault(); stop(); });
 
