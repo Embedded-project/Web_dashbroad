@@ -101,7 +101,10 @@ function handleMessage(message) {
     case 'health':
       broker = !!message.broker;
       robot = !!message.robotOnline;
-      if (!broker || !robot) stop();
+      if (!broker || !robot) {
+        stop();
+        clearReadings(); // never leave stale values on screen
+      }
       break;
     case 'telemetry':
       showTelemetry(message);
