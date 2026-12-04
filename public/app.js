@@ -27,7 +27,7 @@ function updateStatus() {
   setBadge('robotStatus', robot, 'Robot online', 'Robot offline');
   $('loginPanel').hidden = authenticated;
   const enabled = canDrive();
-  document.querySelectorAll('.arrow').forEach(button => { button.disabled = !enabled; });
+  document.querySelectorAll('.arrow, .sound').forEach(button => { button.disabled = !enabled; });
 }
 
 // ---------- Telemetry ----------
@@ -50,6 +50,7 @@ function clearReadings() {
   showObstacle();
   for (const key of Object.keys(METRICS)) $(key).textContent = '--';
   $('robotDirection').textContent = '--';
+  $('soundSent').textContent = '--';
 }
 
 // ---------- Movement ----------
@@ -109,6 +110,10 @@ function handleMessage(message) {
     case 'telemetry':
       showTelemetry(message);
       break;
+    case 'sound':
+      // The gateway only confirms publishing; the robot does not report playback
+      $('soundSent').textContent = 'Sound ' + message.track;
+      break;
     case 'robot-state':
       $('robotDirection').textContent = NAMES[message.direction] || '--';
       break;
@@ -167,6 +172,12 @@ for (const button of document.querySelectorAll('[data-dir]')) {
 }
 
 $('stop').addEventListener('pointerdown', event => { event.preventDefault(); stop(); });
+
+for (const button of document.querySelectorAll('[data-track]')) {
+  button.addEventListener('click', () => {
+    if (canDrive()) send({ type: 'sound', track: Number(button.dataset.track) });
+  });
+}
 
 // Safety: stop whenever the page loses focus or is hidden
 window.addEventListener('blur', stop);
