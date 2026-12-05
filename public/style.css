@@ -28,6 +28,7 @@ section { background: #19263a; border-radius: 18px; padding: 22px; margin: 18px 
 .login { display: flex; gap: 10px; flex-wrap: wrap; }
 input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; color: white; background: #0f1929; border: 1px solid #6e7d99; border-radius: 10px; }
 button { cursor: pointer; border: 0; border-radius: 16px; color: white; background: #2563eb; touch-action: none; user-select: none; -webkit-user-select: none; }
+button:hover {background: #79A6EB}
 button:focus-visible { outline: 3px solid #fef08a; outline-offset: 3px; }
 button:disabled { background: #43506a; cursor: not-allowed; }
 .login button { padding: 10px 24px; }
