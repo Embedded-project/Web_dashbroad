@@ -4,23 +4,23 @@ main { max-width: 850px; margin: auto; }
 
 /* Top bar: title on the left, Connect button pinned to the right */
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
-.topbar h1 { margin: 0; }
-.connect-button { padding: 10px 24px; font-weight: bold; white-space: nowrap; }
+.topbar h1 { margin: 0; font-size: clamp(1.2rem, 4.5vw, 1.7rem); }
+.connect-button { padding: 10px 24px; font-weight: bold; white-space: nowrap; font-size: clamp(.9rem, 3.2vw, 1rem); }
 .connect-button.ok { background: #185838; }
 .connect-button.disconnected { background: #703030; }
 
-h2 { margin-top: 0; }
+h2 { margin-top: 0; font-size: clamp(1.05rem, 4vw, 1.5rem); }
 section { background: #19263a; border-radius: 18px; padding: 22px; margin: 18px 0; }
 .sub { color: #9bb0cc; }
 .center { text-align: center; }
-.hint { font-size: .83rem; color: #9bb0cc; }
+.hint { font-size: clamp(.72rem, 2.4vw, .83rem); color: #9bb0cc; }
 
 /* Obstacle banner (must stay above .ok and .bad so they can recolor it) */
-.obstacle { margin: 18px 0; padding: 14px; text-align: center; font-weight: bold; background: #293447; border-radius: 13px; }
+.obstacle { margin: 18px 0; padding: 14px; text-align: center; font-weight: bold; background: #293447; border-radius: 13px; font-size: clamp(.85rem, 3.2vw, 1rem); }
 
 /* Status badges */
 .tags { display: flex; gap: 9px; flex-wrap: wrap; margin: 14px 0 22px; }
-.tag { padding: 8px 12px; background: #293447; border-radius: 20px; }
+.tag { padding: 8px 12px; background: #293447; border-radius: 20px; font-size: clamp(.72rem, 2.9vw, 1rem); }
 .ok { background: #185838; }
 .bad { background: #703030; }
 
@@ -36,7 +36,7 @@ button:disabled { background: #43506a; cursor: not-allowed; }
 dialog { background: #19263a; color: #edf2ff; border: 1px solid #6e7d99; border-radius: 18px; padding: 22px; width: min(420px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgba(4, 9, 18, .72); }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.dialog-head h2 { margin: 0; }
+.dialog-head h2 { margin: 0; font-size: clamp(1.1rem, 4.5vw, 1.5rem); }
 .dialog-close { background: transparent; color: #9bb0cc; font-size: 1.3rem; line-height: 1; padding: 4px 10px; border-radius: 10px; }
 #disconnect { padding: 10px 24px; background: #703030; }
 #connectedPanel .center { margin: 10px 0 6px; }
@@ -44,9 +44,9 @@ dialog::backdrop { background: rgba(4, 9, 18, .72); }
 
 /* Direction pad */
 .dpad { display: grid; grid-template-columns: repeat(3, minmax(0, 83px)); grid-template-rows: repeat(3, 83px); gap: 10px; justify-content: center; margin: 24px 0; }
-.arrow { font-size: 32px; font-weight: bold; }
+.arrow { font-size: clamp(20px, 8vw, 32px); font-weight: bold; }
 .arrow.active { background: #16a34a; }
-.stop { grid-area: 2 / 2; background: #d13434; font-size: 15px; }
+.stop { grid-area: 2 / 2; background: #d13434; font-size: clamp(12px, 3.8vw, 15px); }
 .forward { grid-area: 1 / 2; }
 .left { grid-area: 2 / 1; }
 .right { grid-area: 2 / 3; }
@@ -54,15 +54,15 @@ dialog::backdrop { background: rgba(4, 9, 18, .72); }
 
 /* Sound buttons */
 .sounds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.sound { padding: 14px 4px; font-size: 1rem; }
+.sound { padding: 14px 4px; font-size: clamp(.85rem, 3vw, 1rem); }
 .sound:active:enabled { background: #16a34a; }
 
 /* Telemetry cards */
 .readings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .metric { min-width: 0; padding: 15px; background: #2b3a52; border-radius: 13px; }
-.label { font-size: .88rem; color: #b4c5e1; }
-.value { margin-top: 8px; font-size: 1.6rem; font-weight: bold; overflow-wrap: anywhere; }
-.unit { font-size: .78rem; color: #9bb0cc; }
+.label { font-size: clamp(.78rem, 2.5vw, .88rem); color: #b4c5e1; }
+.value { margin-top: 8px; font-size: clamp(1.2rem, 5.5vw, 1.6rem); font-weight: bold; overflow-wrap: anywhere; }
+.unit { font-size: clamp(.7rem, 2.3vw, .78rem); color: #9bb0cc; }
 
 /* Movement / Sound / Telemetry panels */
 .panel-grid { display: grid; gap: 14px; }
@@ -81,14 +81,13 @@ dialog::backdrop { background: rgba(4, 9, 18, .72); }
 }
 
 /* Phones in portrait: tighten spacing so the whole direction pad fits on the
-   first screen. Landscape phones are handled by the block below instead. */
+   first screen. Font sizes scale via clamp() in the rules above; landscape
+   phones are handled by the block below instead. */
 @media (max-width: 600px) and (orientation: portrait) {
   body { padding: 10px; }
-  h1 { margin: 0; font-size: 1.2rem; }
-  h2 { margin: 0 0 8px; font-size: 1.05rem; }
   .sub { display: none; }
   .tags { gap: 6px; margin: 8px 0; }
-  .tag { padding: 5px 9px; font-size: .75rem; }
+  .tag { padding: 5px 9px; }
   section { margin: 8px 0; padding: 12px; }
   .obstacle { margin: 8px 0; padding: 9px; }
   .dpad { margin: 8px 0; }
