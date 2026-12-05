@@ -3,68 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>NETPIE Robot Dashboard</title>
+  <meta name="theme-color" content="#0b1416">
+  <title>Robot Controller</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>NETPIE Robot Controller</h1>
-  <div class="sub">Hosted dashboard · ESP8266 · STM32F411RE</div>
+<section id="loginPanel" class="login">
+  <h1>Robot Controller</h1>
+  <label for="password">Dashboard password</label>
+  <input id="password" type="password" autocomplete="current-password">
+  <button id="connect">Connect</button>
+  <p class="error" id="loginError" role="alert"></p>
+</section>
 
-  <div class="tags">
+<main id="controlView" class="control" hidden>
+  <div class="status">
     <span class="tag bad" id="webStatus">Gateway offline</span>
     <span class="tag bad" id="netpieStatus">NETPIE offline</span>
     <span class="tag bad" id="robotStatus">Robot offline</span>
   </div>
 
-  <section id="loginPanel">
-    <h2>Connect</h2>
-    <div class="login">
-      <input id="password" type="password" placeholder="Dashboard password" autocomplete="current-password">
-      <button id="connect">Connect</button>
-    </div>
-    <p class="hint">Enter the DASHBOARD_PASSWORD set on your gateway server. Password is not stored by the page.</p>
-  </section>
+  <div class="obstacle" id="obstacle">OBSTACLE --</div>
 
-  <div class="obstacle" id="obstacle">Obstacle: --</div>
+  <div class="readings">
+      <div class="metric"><div class="label">Distance</div><div class="value" id="distance">--</div><div class="unit">cm</div></div>
+      <div class="metric"><div class="label">Roll</div><div class="value" id="angle_x">--</div><div class="unit">deg</div></div>
+      <div class="metric"><div class="label">Pitch</div><div class="value" id="angle_y">--</div><div class="unit">deg</div></div>
+      <div class="metric"><div class="label">Yaw</div><div class="value" id="angle_z">--</div><div class="unit">deg</div></div>
+  </div>
 
-  <section>
-    <h2>Movement control</h2>
-    <p class="sub">Hold an arrow to move. Release to stop.</p>
+  <div class="drive">
+    <p class="state">Requested <strong id="direction">STOP</strong> &nbsp; Robot <strong id="robotDirection">--</strong></p>
     <div class="dpad">
-      <button class="arrow forward" data-dir="F" aria-label="Forward" disabled>▲</button>
-      <button class="arrow left" data-dir="L" aria-label="Left" disabled>◀</button>
+        <button class="arrow forward" data-dir="F" aria-label="Forward" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5 L20 18 L4 18 Z"/></svg>
+        </button>
+        <button class="arrow left" data-dir="L" aria-label="Turn left" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12 L18 4 L18 20 Z"/></svg>
+        </button>
       <button class="arrow stop" id="stop" disabled>STOP</button>
-      <button class="arrow right" data-dir="R" aria-label="Right" disabled>▶</button>
-      <button class="arrow backward" data-dir="B" aria-label="Backward" disabled>▼</button>
+        <button class="arrow right" data-dir="R" aria-label="Turn right" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12 L6 20 L6 4 Z"/></svg>
+        </button>
+        <button class="arrow backward" data-dir="B" aria-label="Backward" disabled>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 19 L4 6 L20 6 Z"/></svg>
+        </button>
     </div>
-    <p class="center">Requested: <strong id="direction">STOP</strong></p>
-    <p class="center">STM32 state: <strong id="robotDirection">--</strong></p>
-  </section>
+  </div>
 
-  <section>
-    <h2>Sound</h2>
+  <div class="extras">
     <div class="sounds">
       <button class="sound" data-track="1" disabled>Sound 1</button>
       <button class="sound" data-track="2" disabled>Sound 2</button>
       <button class="sound" data-track="3" disabled>Sound 3</button>
     </div>
-    <p class="center">Last sent: <strong id="soundSent">--</strong></p>
-  </section>
+    <p class="state">Last sent <strong id="soundSent">--</strong></p>
 
-  <section>
-    <h2>Sensor telemetry</h2>
-    <div class="readings">
-      <div class="metric"><div class="label">Distance</div><div class="value" id="distance">--</div><div class="unit">cm</div></div>
-      <div class="metric"><div class="label">Roll (X)</div><div class="value" id="angle_x">--</div><div class="unit">degrees</div></div>
-      <div class="metric"><div class="label">Pitch (Y)</div><div class="value" id="angle_y">--</div><div class="unit">degrees</div></div>
-      <div class="metric"><div class="label">Yaw (Z)</div><div class="value" id="angle_z">--</div><div class="unit">degrees</div></div>
-      <div class="metric"><div class="label">Wi-Fi RSSI</div><div class="value" id="rssi">--</div><div class="unit">dBm</div></div>
-      <div class="metric"><div class="label">Uptime</div><div class="value" id="uptime">--</div><div class="unit">seconds</div></div>
-    </div>
-  </section>
-
-  <p class="hint center">Remote movement is for the LED prototype. Add hardware motor failsafes before real motor operation.</p>
+    <details>
+      <summary>Details</summary>
+      <p>Wi-Fi RSSI <strong id="rssi">--</strong> dBm</p>
+      <p>Uptime <strong id="uptime">--</strong> s</p>
+      <p>Keyboard: arrows or WASD to drive, Space to stop.</p>
+      <p>Remote movement is for the LED prototype. Add hardware motor failsafes before real motor operation.</p>
+    </details>
+  </div>
 </main>
 <script src="app.js"></script>
 </body>
