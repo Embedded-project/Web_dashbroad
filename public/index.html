@@ -8,8 +8,13 @@
 </head>
 <body>
 <main>
-  <h1>NETPIE Robot Controller</h1>
-  <div class="sub">Hosted dashboard · ESP8266 · STM32F411RE</div>
+  <header class="topbar">
+    <div>
+      <h1>NETPIE Robot Controller</h1>
+      <div class="sub">Hosted dashboard · ESP8266 · STM32F411RE</div>
+    </div>
+    <button id="connectButton" class="connect-button disconnected" aria-haspopup="dialog">Connect</button>
+  </header>
 
   <div class="tags">
     <span class="tag bad" id="webStatus">Gateway offline</span>
@@ -17,17 +22,28 @@
     <span class="tag bad" id="robotStatus">Robot offline</span>
   </div>
 
-  <section id="loginPanel">
-    <h2>Connect</h2>
-    <div class="login">
-      <input id="password" type="password" placeholder="Dashboard password" autocomplete="current-password">
-      <button id="connect">Connect</button>
+  <dialog id="loginDialog">
+    <div class="dialog-head">
+      <h2 id="dialogTitle">Connect</h2>
+      <button id="dialogClose" class="dialog-close" aria-label="Close">✕</button>
     </div>
-    <p class="hint">Enter the DASHBOARD_PASSWORD set on your gateway server. Password is not stored by the page.</p>
-  </section>
+    <form id="loginForm">
+      <div class="login">
+        <input id="password" type="password" placeholder="Dashboard password" autocomplete="current-password">
+        <button id="connect" type="submit">Connect</button>
+      </div>
+      <p class="hint">Enter the DASHBOARD_PASSWORD set on your gateway server. Password is not stored by the page.</p>
+    </form>
+    <div id="connectedPanel" hidden>
+      <p class="center">Connected to the gateway.</p>
+      <p class="hint center">Gateway, NETPIE and robot status are shown by the badges on the main page.</p>
+      <button id="disconnect">Disconnect</button>
+    </div>
+  </dialog>
 
   <div class="obstacle" id="obstacle">Obstacle: --</div>
 
+  <div class="panel-grid">
   <section>
     <h2>Movement control</h2>
     <p class="sub">Hold an arrow to move. Release to stop.</p>
@@ -63,6 +79,7 @@
       <div class="metric"><div class="label">Uptime</div><div class="value" id="uptime">--</div><div class="unit">seconds</div></div>
     </div>
   </section>
+  </div>
 
   <p class="hint center">Remote movement is for the LED prototype. Add hardware motor failsafes before real motor operation.</p>
 </main>
