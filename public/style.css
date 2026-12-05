@@ -8,6 +8,7 @@ main { max-width: 850px; margin: auto; }
 .connect-button { padding: 10px 24px; font-weight: bold; white-space: nowrap; font-size: clamp(.9rem, 3.2vw, 1rem); }
 .connect-button.ok { background: #185838; }
 .connect-button.disconnected { background: #505060; }
+.connect-button.disconnected:hover {background: #a0a0af}
 
 h2 { margin-top: 0; font-size: clamp(1.05rem, 4vw, 1.5rem); }
 section { background: #19263a; border-radius: 18px; padding: 22px; margin: 18px 0; }
