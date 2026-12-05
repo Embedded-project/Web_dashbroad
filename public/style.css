@@ -1,7 +1,14 @@
 * { box-sizing: border-box; }
 body { margin: 0; padding: 20px; background: #0b1220; color: #edf2ff; font: 16px system-ui, Arial, sans-serif; }
 main { max-width: 850px; margin: auto; }
-h1 { font-size: 1.7rem; margin-bottom: .3rem; }
+
+/* Top bar: title on the left, Connect button pinned to the right */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.topbar h1 { margin: 0; }
+.connect-button { padding: 10px 24px; font-weight: bold; white-space: nowrap; }
+.connect-button.ok { background: #185838; }
+.connect-button.disconnected { background: #703030; }
+
 h2 { margin-top: 0; }
 section { background: #19263a; border-radius: 18px; padding: 22px; margin: 18px 0; }
 .sub { color: #9bb0cc; }
@@ -25,6 +32,16 @@ button:focus-visible { outline: 3px solid #fef08a; outline-offset: 3px; }
 button:disabled { background: #43506a; cursor: not-allowed; }
 .login button { padding: 10px 24px; }
 
+/* Connect dialog */
+dialog { background: #19263a; color: #edf2ff; border: 1px solid #6e7d99; border-radius: 18px; padding: 22px; width: min(420px, calc(100vw - 32px)); }
+dialog::backdrop { background: rgba(4, 9, 18, .72); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dialog-head h2 { margin: 0; }
+.dialog-close { background: transparent; color: #9bb0cc; font-size: 1.3rem; line-height: 1; padding: 4px 10px; border-radius: 10px; }
+#disconnect { padding: 10px 24px; background: #703030; }
+#connectedPanel .center { margin: 10px 0 6px; }
+#connectedPanel .hint { margin: 0 0 14px; }
+
 /* Direction pad */
 .dpad { display: grid; grid-template-columns: repeat(3, minmax(0, 83px)); grid-template-rows: repeat(3, 83px); gap: 10px; justify-content: center; margin: 24px 0; }
 .arrow { font-size: 32px; font-weight: bold; }
@@ -47,14 +64,25 @@ button:disabled { background: #43506a; cursor: not-allowed; }
 .value { margin-top: 8px; font-size: 1.6rem; font-weight: bold; overflow-wrap: anywhere; }
 .unit { font-size: .78rem; color: #9bb0cc; }
 
+/* Movement / Sound / Telemetry panels */
+.panel-grid { display: grid; gap: 14px; }
+
+/* Landscape screens: place the three panels side by side.
+   Keep this block before the phone blocks so they can still override it. */
+@media (orientation: landscape) and (min-width: 700px) {
+  main { max-width: 1100px; }
+  .panel-grid { grid-template-columns: 1.1fr 0.9fr 1fr; align-items: start; }
+  .readings { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 350px) {
   .dpad { grid-template-columns: repeat(3, 72px); grid-template-rows: repeat(3, 72px); }
   section { padding: 16px; }
 }
 
-/* Phones: tighten spacing so the whole direction pad fits on the first screen.
-   Keep this block at the end of the file so it overrides the rules above. */
-@media (max-width: 600px) {
+/* Phones in portrait: tighten spacing so the whole direction pad fits on the
+   first screen. Landscape phones are handled by the block below instead. */
+@media (max-width: 600px) and (orientation: portrait) {
   body { padding: 10px; }
   h1 { margin: 0; font-size: 1.2rem; }
   h2 { margin: 0 0 8px; font-size: 1.05rem; }
@@ -65,4 +93,27 @@ button:disabled { background: #43506a; cursor: not-allowed; }
   .obstacle { margin: 8px 0; padding: 9px; }
   .dpad { margin: 8px 0; }
   .center { margin: 6px 0; }
+}
+
+/* Landscape phones: very short viewport; keep everything compact so the
+   direction pad stays visible. Keep this block last so it wins. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body { padding: 8px; }
+  .topbar { margin-bottom: 2px; }
+  .topbar h1 { font-size: 1.15rem; }
+  .sub { display: none; }
+  .connect-button { padding: 6px 14px; }
+  .tags { gap: 6px; margin: 6px 0; }
+  .tag { padding: 4px 8px; font-size: .72rem; }
+  .obstacle { margin: 6px 0; padding: 7px; }
+  .panel-grid { gap: 6px; }
+  section { margin: 6px 0; padding: 10px; }
+  .dpad { grid-template-columns: repeat(3, minmax(0, 60px)); grid-template-rows: repeat(3, 52px); gap: 6px; margin: 6px 0; }
+  .arrow { font-size: 22px; }
+  .sounds { gap: 6px; }
+  .sound { padding: 10px 4px; }
+  .readings { gap: 6px; }
+  .metric { padding: 9px; }
+  .value { font-size: 1.2rem; margin-top: 4px; }
+  .hint { display: none; }
 }

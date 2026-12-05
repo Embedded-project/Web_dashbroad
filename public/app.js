@@ -25,9 +25,26 @@ function updateStatus() {
   setBadge('webStatus', authenticated, 'Gateway connected', 'Gateway offline');
   setBadge('netpieStatus', broker, 'NETPIE connected', 'NETPIE offline');
   setBadge('robotStatus', robot, 'Robot online', 'Robot offline');
-  $('loginPanel').hidden = authenticated;
+  // Top-right button + connect dialog reflect the session state
+  const button = $('connectButton');
+  button.textContent = authenticated ? 'Connected' : 'Connect';
+  button.className = 'connect-button ' + (authenticated ? 'ok' : 'disconnected');
+  $('dialogTitle').textContent = authenticated ? 'Session' : 'Connect';
+  $('loginForm').hidden = authenticated;
+  $('connectedPanel').hidden = !authenticated;
   const enabled = canDrive();
   document.querySelectorAll('.arrow, .sound').forEach(button => { button.disabled = !enabled; });
+}
+
+// ---------- Connect dialog ----------
+function openDialog() {
+  const dialog = $('loginDialog');
+  if (!dialog.open) dialog.showModal();
+}
+
+function closeDialog() {
+  const dialog = $('loginDialog');
+  if (dialog.open) dialog.close();
 }
 
 // ---------- Telemetry ----------
@@ -95,6 +112,8 @@ function handleMessage(message) {
     case 'authorized':
       authenticated = true;
       broker = !!message.broker;
+      $('password').value = ''; // only clear once the password is accepted
+      closeDialog();
       break;
     case 'broker':
       broker = !!message.connected;
@@ -122,13 +141,13 @@ function handleMessage(message) {
 }
 
 function connect() {
+  const password = $('password').value;
+  if (!password) { $('password').focus(); return; }
+
   stop();
   if (socket) socket.close();
   authenticated = broker = robot = false;
   updateStatus();
-
-  const password = $('password').value;
-  if (!password) return;
 
   const protocol = location.protocol === 'https:' ? 'wss://' : 'ws://';
   const ws = new WebSocket(protocol + location.host + '/control');
@@ -137,7 +156,6 @@ function connect() {
   // Events from an old socket are ignored after reconnecting
   ws.addEventListener('open', () => {
     ws.send(JSON.stringify({ type: 'auth', password }));
-    $('password').value = '';
   });
   ws.addEventListener('message', event => {
     if (socket !== ws) return;
@@ -153,13 +171,24 @@ function connect() {
     authenticated = broker = robot = false;
     updateStatus();
     clearReadings();
+    openDialog(); // ready to sign in again
   });
   ws.addEventListener('error', () => console.warn('Gateway WebSocket error'));
 }
 
 // ---------- Event wiring ----------
-$('connect').addEventListener('click', connect);
-$('password').addEventListener('keydown', event => { if (event.key === 'Enter') connect(); });
+$('connectButton').addEventListener('click', openDialog);
+$('dialogClose').addEventListener('click', closeDialog);
+$('loginForm').addEventListener('submit', event => { event.preventDefault(); connect(); });
+$('disconnect').addEventListener('click', () => {
+  stop();
+  if (socket) {
+    socket.close(); // the close handler resets state and reopens the dialog
+  } else {
+    authenticated = broker = robot = false;
+    updateStatus();
+  }
+});
 
 for (const button of document.querySelectorAll('[data-dir]')) {
   button.addEventListener('pointerdown', event => startMove(button, event));
@@ -185,3 +214,4 @@ window.addEventListener('pagehide', stop);
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 
 updateStatus();
+if (!authenticated) openDialog(); // ask for the password on first load
