@@ -49,6 +49,7 @@ dialog::backdrop { background: rgba(4, 9, 18, .72); }
 .arrow { font-size: clamp(20px, 8vw, 32px); font-weight: bold; }
 .arrow.active { background: #16a34a; }
 .stop { grid-area: 2 / 2; background: #d13434; font-size: clamp(12px, 3.8vw, 15px); }
+.stop:hover:enabled { background: #e04848}
 .forward { grid-area: 1 / 2; }
 .left { grid-area: 2 / 1; }
 .right { grid-area: 2 / 3; }
